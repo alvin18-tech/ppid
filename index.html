@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPID SMAN Negeri 1 - Layanan Informasi Publik</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CSS VARIABLES & THEME --- */
+        :root {
+            --primary: #0d47a1;
+            --primary-hover: #1976d2;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --radius: 8px;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --glass-bg: rgba(30, 41, 59, 0.8);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.75rem 1.5rem; border-radius: var(--radius);
+            font-weight: 600; cursor: pointer; border: none; font-size: 1rem;
+            transition: 0.3s;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+        .btn-outline { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline:hover { background-color: var(--primary); color: white; }
+
+        /* --- 2. HEADER & HERO --- */
+        header {
+            background-color: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--primary); }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a:hover { color: var(--primary); }
+        .mobile-menu-btn { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+
+        .theme-toggle {
+            cursor: pointer; font-size: 1.2rem; color: var(--text-main);
+            background: none; border: 1px solid var(--border-color);
+            padding: 8px; border-radius: 50%; width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { background: var(--border-color); }
+
+        .hero {
+            background: linear-gradient(rgba(13, 71, 161, 0.9), rgba(13, 71, 161, 0.8)), url('https://picsum.photos/seed/school/1920/1080');
+            background-size: cover; background-position: center;
+            color: white; padding: 8rem 0 6rem; text-align: center;
+        }
+        .hero h1 { font-size: 3rem; margin-bottom: 1.5rem; line-height: 1.2; }
+        
+        /* --- 3. LAYOUT & CARDS --- */
+        .section-title { text-align: center; margin-bottom: 2rem; }
+        .section-title h2 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .category-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+        }
+
+        .category-card {
+            background: var(--bg-card); padding: 2rem; border-radius: var(--radius);
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);
+            display: flex; flex-direction: column; transition: 0.3s;
+        }
+        .category-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+
+        .category-icon {
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 1.5rem;
+        }
+        
+        /* --- 4. CONTROLS (Filter & Search) --- */
+        .search-wrapper {
+            max-width: 600px; margin: 0 auto 2rem auto; position: relative;
+        }
+        .search-wrapper input {
+            width: 100%; padding: 12px 45px 12px 20px; border-radius: 50px;
+            border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main);
+        }
+        .filter-btn {
+            background: transparent; border: 1px solid var(--border-color); padding: 8px 20px;
+            border-radius: 20px; margin: 0 5px; cursor: pointer; font-size: 0.9rem;
+            color: var(--text-muted); transition: 0.3s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary); color: white; border-color: var(--primary);
+        }
+
+        /* --- 5. MODAL & TOAST --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px);
+            z-index: 4000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-box {
+            background: var(--bg-card); padding: 2rem; border-radius: 12px;
+            width: 90%; max-width: 500px; border: 1px solid var(--border-color);
+            transform: scale(0.9); transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .toast {
+            visibility: hidden; min-width: 300px; background: var(--bg-card); color: var(--text-main);
+            text-align: left; border-radius: var(--radius); padding: 16px;
+            position: fixed; z-index: 5000; right: 30px; bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px;
+            transform: translateY(100px); transition: 0.4s; border-left: 5px solid var(--primary);
+        }
+        .toast.show { visibility: visible; transform: translateY(0); }
+
+        /* --- 6. UTILS (Skeleton, Pagination, BackToTop) --- */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-card) 25%, var(--border-color) 50%, var(--bg-card) 75%);
+            background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px;
+        }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 2rem; }
+        .page-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-main); display: flex;
+            align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;
+        }
+        .page-btn:hover, .page-btn.active { background: var(--primary); color: white; }
+
+        #backToTop {
+            position: fixed; bottom: 30px; right: 30px; z-index: 99;
+            width: 50px; height: 50px; border-radius: 50%; border: none;
+            padding: 0; box-shadow: var(--shadow-lg); font-size: 1.2rem;
+            display: none; opacity: 0; transition: 0.3s;
+        }
+        #backToTop.visible { opacity: 1; display: flex; }
+
+        /* --- 7. RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero h1 { font-size: 2rem; }
+            .category-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fa-solid fa-school" style="color: #ffca28;"></i>
+                    <span>PPID SMAN 1</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li><a href="#informasi">Cari Info</a></li>
+                    <li><a href="#profil">Profil</a></li>
+                    <li><a href="#lapor">Lapor</a></li>
+                </ul>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Ganti Tema">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+                    <div class="mobile-menu-btn">
+                        <i class="fa-solid fa-bars"></i>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="beranda">
+        <div class="container">
+            <h1>Transparansi Informasi Publik</h1>
+            <p style="opacity: 0.9; margin-bottom: 2rem;">Melayani informasi sekolah dengan transparan, akuntabel, dan partisipatif.</p>
+            <a href="#informasi" class="btn btn-primary">Mulai Cari Dokumen</a>
+        </div>
+    </section>
+
+    <!-- Info Section (App Core) -->
+    <section class="info-section" style="padding: 5rem 0;" id="informasi">
+        <div class="container">
+            <div class="section-title">
+                <h2>Dokumen Publik</h2>
+                <p>Cari dokumen sekolah dengan mudah menggunakan filter dan pencarian pintar.</p>
+            </div>
+
+            <!-- Controls: Search, Filter, Sort, Upload -->
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="Cari dokumen (cth: RKS, Anggaran)...">
+                <i class="fa-solid fa-search" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 15px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="filter-btn active" onclick="setFilter('all', this)">Semua</button>
+                    <button class="filter-btn" onclick="setFilter('berkala', this)">Berkala</button>
+                    <button class="filter-btn" onclick="setFilter('serta-merta', this)">Serta Merta</button>
+                    <button class="filter-btn" onclick="setFilter('setiap-saat', this)">Setiap Saat</button>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <select id="sortSelect" onchange="handleSort()" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main);">
+                        <option value="newest">Terbaru</option>
+                        <option value="oldest">Terlama</option>
+                        <option value="az">Nama (A-Z)</option>
+                    </select>
+                    <button onclick="openUploadModal()" class="btn btn-primary" style="padding: 8px 15px; font-size: 0.9rem;">
+                        <i class="fa-solid fa-plus"></i> Upload
+                    </button>
+                </div>
+            </div>
+
+            <!-- Document Grid -->
+            <div class="category-grid" id="documentContainer"></div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section style="padding: 5rem 0; background: var(--bg-card);" id="profil">
+        <div class="container">
+            <div class="section-title">
+                <h2>Profil Pejabat PPID</h2>
+            </div>
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <img src="https://picsum.photos/seed/principal/150/150" alt="PPID" style="border-radius: 50%; margin-bottom: 1.5rem; border: 5px solid var(--border-color);">
+                <h3>Drs. Budi Santoso, M.Pd</h3>
+                <p style="color: var(--text-muted);">Kepala Sekolah & Atasan PPID</p>
+                <p style="margin-top: 1rem;">"Kami berkomitmen membuka akses informasi seluas-luasnya bagi publik demi kemajuan pendidikan."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #0f172a; color: #94a3b8; padding: 3rem 0; text-align: center;">
+        <div class="container">
+            <h3 style="color: white; margin-bottom: 1rem;">PPID SMAN Negeri 1 Harapan</h3>
+            <p>&copy; 2024 All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL DETAIL DOKUMEN -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h3 id="modalTitle">Judul Dokumen</h3>
+                <button onclick="closeDetailModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <p id="modalDesc" style="color: var(--text-muted); margin-bottom: 1rem;">Deskripsi...</p>
+                <div style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                    <span style="background: var(--bg-body); padding: 5px 10px; border-radius: 4px; font-size: 0.8rem;" id="modalCategory">Kategori</span>
+                    <span style="background: var(--bg-body); padding: 5px 10px; border-radius: 4px; font-size: 0.8rem;" id="modalDate">Tanggal</span>
+                </div>
+                <p style="font-size: 0.9rem;"><strong>Penulis:</strong> <span id="modalAuthor">Admin</span></p>
+            </div>
+            <button onclick="confirmDownload()" class="btn btn-primary" style="width: 100%;">Download Dokumen</button>
+        </div>
+    </div>
+
+    <!-- MODAL UPLOAD DOKUMEN -->
+    <div id="uploadModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="margin-bottom: 1.5rem;">Tambah Dokumen Baru</h3>
+            <form id="uploadForm" onsubmit="handleUpload(event)">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 5px;">Judul</label>
+                    <input type="text" id="newTitle" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-body); color: var(--text-main);">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 5px;">Kategori</label>
+                    <select id="newCategory" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-body); color: var(--text-main);">
+                        <option value="berkala">Berkala</option>
+                        <option value="serta-merta">Serta Merta</option>
+                        <option value="setiap-saat">Setiap Saat</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 5px;">Deskripsi</label>
+                    <textarea id="newDesc" rows="3" required style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-body); color: var(--text-main);"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 1.5rem;"></i>
+        <div>
+            <h4 id="toast-title" style="margin-bottom: 2px;">Sukses</h4>
+            <p id="toast-msg" style="margin: 0; font-size: 0.9rem;">Pesan notifikasi.</p>
+        </div>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button id="backToTop" class="btn btn-primary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- JAVASCRIPT (THE BRAIN) -->
+    <script>
+        // --- 1. DATABASE & CONFIG ---
+        const DB_KEY = 'ppid_sekolah_db_final';
+        const seedData = [
+            { id: 1, title: "Rencana Kerja Sekolah (RKS) 2024", category: "berkala", desc: "Dokumen perencanaan strategis tahunan sekolah.", icon: "fa-file-lines", color: "blue", date: "2024-01-15", size: "4.2 MB", author: "Tim Kurikulum" },
+            { id: 2, title: "Laporan Realisasi Anggaran", category: "berkala", desc: "Laporan penggunaan dana BOS dan sekolah.", icon: "fa-chart-pie", color: "green", date: "2024-02-10", size: "1.8 MB", author: "Bendahara" },
+            { id: 3, title: "Jadwal Ujian Akhir Semester", category: "serta-merta", desc: "Jadwal lengkap pelaksanaan ujian siswa.", icon: "fa-calendar-days", color: "red", date: "2024-05-20", size: "0.5 MB", author: "Kesiswaan" },
+            { id: 4, title: "Pengumuman PPDB Baru", category: "serta-merta", desc: "Info pendaftaran siswa baru.", icon: "fa-bullhorn", color: "orange", date: "2024-06-01", size: "2.1 MB", author: "Humas" },
+            { id: 5, title: "Struktur Organisasi", category: "setiap-saat", desc: "Bagan organogram dan tugas staf.", icon: "fa-sitemap", color: "purple", date: "2023-12-10", size: "0.8 MB", author: "Administrasi" },
+            { id: 6, title: "Visi, Misi, dan Tujuan", category: "setiap-saat", desc: "Dokumen dasar filosofi sekolah.", icon: "fa-book", color: "teal", date: "2023-01-05", size: "1.2 MB", author: "Kepala Sekolah" },
+            { id: 7, title: "Daftar Kehadiran Guru Q1", category: "berkala", desc: "Rekapitulasi kehadiran guru kuartal 1.", icon: "fa-users", color: "blue", date: "2024-04-01", size: "3.5 MB", author: "SDM" },
+            { id: 8, title: "Inventaris Lab Komputer", category: "setiap-saat", desc: "Daftar alat dan kondisi lab.", icon: "fa-desktop", color: "teal", date: "2023-08-15", size: "1.1 MB", author: "Laboran" },
+            { id: 9, title: "Jadwal Ekstrakurikuler", category: "serta-merta", desc: "Jadwal mingguan ekskul.", icon: "fa-futbol", color: "red", date: "2024-07-10", size: "0.3 MB", author: "Pembina" },
+            { id: 10, title: "Laporan Hasil Belajar", category: "berkala", desc: "Nilai rata-rata sekolah.", icon: "fa-graduation-cap", color: "green", date: "2024-02-28", size: "5.5 MB", author: "Wali Kelas" }
+        ];
+
+        let appData = [];
+        let appState = {
+            filter: 'all', search: '', sort: 'newest', page: 1, perPage: 6, loading: true
+        };
+
+        // --- 2. INIT & LOCAL STORAGE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load Theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+            }
+
+            // Load Data
+            const savedData = localStorage.getItem(DB_KEY);
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            } else {
+                appData = [...seedData];
+                saveData();
+            }
+
+            // Simulasi Loading
+            renderSkeleton();
+            setTimeout(() => {
+                appState.loading = false;
+                applyChanges();
+            }, 800);
+        });
+
+        function saveData() {
+            localStorage.setItem(DB_KEY, JSON.stringify(appData));
+        }
+
+        // --- 3. CORE LOGIC (Filter, Sort, Render) ---
+        function applyChanges() {
+            if (appState.loading) return;
+
+            // 1. Filter
+            let filtered = appData.filter(item => 
+                appState.filter === 'all' || item.category === appState.filter
+            );
+
+            // 2. Search
+            if (appState.search) {
+                const key = appState.search.toLowerCase();
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(key) || item.desc.toLowerCase().includes(key)
+                );
+            }
+
+            // 3. Sort
+            filtered.sort((a, b) => {
+                if (appState.sort === 'newest') return new Date(b.date) - new Date(a.date);
+                if (appState.sort === 'oldest') return new Date(a.date) - new Date(b.date);
+                if (appState.sort === 'az') return a.title.localeCompare(b.title);
+            });
+
+            // 4. Pagination
+            const totalPages = Math.ceil(filtered.length / appState.perPage);
+            if (appState.page > totalPages) appState.page = 1;
+            const start = (appState.page - 1) * appState.perPage;
+            const visible = filtered.slice(start, start + appState.perPage);
+
+            renderDocs(visible);
+            renderPagination(totalPages);
+        }
+
+        // --- 4. RENDER FUNCTIONS ---
+        const container = document.getElementById('documentContainer');
+        const paginationContainer = document.getElementById('pagination');
+
+        function renderDocs(data) {
+            container.innerHTML = '';
+            if (data.length === 0) {
+                container.innerHTML = `<div style="grid-column: span 3; text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-ghost fa-3x" style="opacity: 0.5; margin-bottom: 1rem;"></i>
+                    <p>Data tidak ditemukan.</p>
+                </div>`;
+                return;
+            }
+
+            const colorMap = {
+                blue: '#e3f2fd #1976d2', green: '#dcfce7 #166534', red: '#fee2e2 #991b1b',
+                orange: '#ffedd5 #9a3412', purple: '#f3e8ff #6b21a8', teal: '#ccfbf1 #115e59'
+            };
+
+            data.forEach(doc => {
+                const [bg, text] = colorMap[doc.color] || colorMap.blue;
+                container.innerHTML += `
+                <div class="category-card" onclick="openDetailModal(${doc.id})" style="cursor: pointer;">
+                    <div class="category-icon" style="background-color: ${bg}; color: ${text};">
+                        <i class="fa-solid ${doc.icon}"></i>
+                    </div>
+                    <h3 style="color: var(--text-main);">${doc.title}</h3>
+                    <p style="color: var(--text-muted); flex-grow: 1;">${doc.desc}</p>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                        <span><i class="fa-regular fa-clock"></i> ${doc.date}</span>
+                        <span>${doc.category}</span>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function renderSkeleton() {
+            container.innerHTML = '';
+            for(let i=0; i<6; i++) {
+                container.innerHTML += `
+                <div style="padding: 1.5rem; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="width: 50px; height: 50px; border-radius: 50%; margin-bottom: 1rem;" class="skeleton"></div>
+                    <div style="width: 80%; height: 20px; margin-bottom: 10px;" class="skeleton"></div>
+                    <div style="width: 100%; height: 15px; margin-bottom: 5px;" class="skeleton"></div>
+                    <div style="width: 60%; height: 15px;" class="skeleton"></div>
+                </div>`;
+            }
+        }
+
+        function renderPagination(total) {
+            paginationContainer.innerHTML = '';
+            if (total <= 1) return;
+            for (let i = 1; i <= total; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === appState.page ? 'active' : ''}`;
+                btn.innerText = i;
+                btn.onclick = () => { appState.page = i; applyChanges(); window.scrollTo({top: document.getElementById('informasi').offsetTop - 100, behavior: 'smooth'}); };
+                paginationContainer.appendChild(btn);
+            }
+        }
+
+        // --- 5. EVENT HANDLERS ---
+        function setFilter(cat, btn) {
+            appState.filter = cat; appState.page = 1;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyChanges();
+        }
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            appState.search = e.target.value; appState.page = 1; applyChanges();
+        });
+        function handleSort() { appState.sort = document.getElementById('sortSelect').value; applyChanges(); }
+
+        // --- 6. MODAL & UPLOAD ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            if(isDark) { html.setAttribute('data-theme', 'light'); icon.className = 'fa-solid fa-moon'; localStorage.setItem('theme', 'light'); }
+            else { html.setAttribute('data-theme', 'dark'); icon.className = 'fa-solid fa-sun'; localStorage.setItem('theme', 'dark'); }
+        }
+
+        function openDetailModal(id) {
+            const doc = appData.find(d => d.id === id);
+            if(!doc) return;
+            document.getElementById('modalTitle').innerText = doc.title;
+            document.getElementById('modalDesc').innerText = doc.desc;
+            document.getElementById('modalCategory').innerText = doc.category.toUpperCase();
+            document.getElementById('modalDate').innerText = doc.date;
+            document.getElementById('modalAuthor').innerText = doc.author;
+            document.getElementById('detailModal').classList.add('active');
+        }
+        function closeDetailModal() { document.getElementById('detailModal').classList.remove('active'); }
+        function confirmDownload() {
+            closeDetailModal();
+            showToast("Berhasil", "Dokumen berhasil diunduh (Simulasi).");
+        }
+
+        function openUploadModal() { document.getElementById('uploadModal').classList.add('active'); }
+        function closeUploadModal() { document.getElementById('uploadModal').classList.remove('active'); document.getElementById('uploadForm').reset(); }
+
+        function handleUpload(e) {
+            e.preventDefault();
+            const title = document.getElementById('newTitle').value;
+            const cat = document.getElementById('newCategory').value;
+            const desc = document.getElementById('newDesc').value;
+            
+            let icon = "fa-file", color = "blue";
+            if(cat === 'serta-merta') { icon = "fa-bullhorn"; color = "red"; }
+            if(cat === 'setiap-saat') { icon = "fa-info-circle"; color = "teal"; }
+
+            const newDoc = {
+                id: Date.now(), title, category: cat, desc, icon, color,
+                date: new Date().toISOString().split('T')[0],
+                size: "Simulasi", author: "Admin User"
+            };
+
+            appData.unshift(newDoc);
+            saveData(); // Simpan ke LocalStorage
+            applyChanges();
+            closeUploadModal();
+            showToast("Sukses", "Dokumen baru ditambahkan!");
+        }
+
+        function showToast(title, msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-title").innerText = title;
+            document.getElementById("toast-msg").innerText = msg;
+            toast.className = "toast show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // --- 7. BACK TO TOP & MOBILE MENU ---
+        const backBtn = document.getElementById('backToTop');
+        window.onscroll = () => {
+            if(document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) backBtn.classList.add('visible');
+            else backBtn.classList.remove('visible');
+        };
+
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        mobileBtn.addEventListener('click', () => {
+            if(navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+            } else {
+                navLinks.style.display = 'flex'; navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute'; navLinks.style.top = '80px'; navLinks.style.left = '0';
+                navLinks.style.width = '100%'; navLinks.style.backgroundColor = 'var(--bg-card)';
+                navLinks.style.padding = '20px'; navLinks.style.zIndex = '999'; navLinks.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            }
+        });
+    </script>
+</body>
+</html>
